@@ -427,6 +427,12 @@ def run_training():
             # 保存轮次、模型参数和优化器状态，文件名带有 acc 与 bacc。
             if acc > 0.87 and acc == best_acc:
                 torch.save({
+                    'model': 'DAN',
+                    'labels': baseline_training.LABELS,
+                    'normalization': {
+                        'mean': (0.485, 0.456, 0.406),
+                        'std': (0.229, 0.224, 0.225),
+                    },
                     'iter': epoch,
                     'model_state_dict': model.state_dict(),
                     'optimizer_state_dict': optimizer.state_dict(),

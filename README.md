@@ -2,19 +2,19 @@
 
 一个基于 RAF-DB 的表情识别教学项目。用同一张示例图观察 ResNet18 的逐层计算、DAN 的多头注意力，再上传自己的照片看看模型如何分类。
 
-[快速开始](#快速开始) · [三个网页](#三个网页) · [训练资源](#训练资源) · [实验结果](#实验结果) · [项目结构](#项目结构)
+[快速开始](#快速开始) · [三个网页](#三个网页) · [模型下载](#模型下载)
 
 ## 快速开始
 
-> 推荐使用 Windows 64 位、Python 3.12、Git 和已安装驱动的 NVIDIA 显卡。训练、评估和网页模型推理均使用 CUDA。网页演示使用自带的示例图与演示权重，适合先体验再准备训练数据。
+> 推荐使用 Windows 64 位、Python 3.12、Git 和已安装驱动的 NVIDIA 显卡。训练、评估和网页模型推理均使用 CUDA。网页演示使用自带的示例图与自动下载的权重，适合先体验再准备训练数据。
 
 打开 PowerShell，依次执行下面四步。
 
 **1. 下载项目并进入目录**
 
 ```powershell
-git clone https://github.com/Yokenhuaigu/DAN_realease.git
-cd DAN_realease
+git clone https://github.com/Yokenhuaigu/Project1-DAN_realease.git
+cd Project1-DAN_realease
 ```
 
 克隆成功后，`Get-ChildItem` 可以看到 `README.md`、`requirements.txt` 以及 `networks/`、`training/`、`evaluation/`、`utils/`、`web/` 等代码目录。
@@ -36,7 +36,7 @@ py -3.12 -m venv .venv
 
 启动脚本会验证 `cuda:0`，打印 PyTorch 版本、CUDA 构建版本和显卡型号，并下载和校验缺少的演示权重。
 
-如果自动下载失败，可手动下载 [演示权重 `demo_weights.zip`](https://github.com/Yokenhuaigu/DAN_realease/releases/tag/v1.0.0)，放到项目根目录，按 [演示权重说明](weights/README.md) 核对 SHA-256 后解压，再重试启动。
+如果自动下载失败，可手动下载 [演示权重 `demo_weights.zip`](https://github.com/Yokenhuaigu/Project1-DAN_realease/releases/download/dan-rafdb-8872/demo_weights.zip)，放到项目根目录，按 [演示权重说明](weights/README.md) 核对 SHA-256 后解压，再重试启动。
 
 ```powershell
 Expand-Archive -LiteralPath .\demo_weights.zip -DestinationPath .
@@ -60,88 +60,15 @@ Expand-Archive -LiteralPath .\demo_weights.zip -DestinationPath .
 | --- | --- |
 | ![DAN 页面实拍](docs/images/dan.png) | ![照片表情识别页面实拍](docs/images/expression.png) |
 
-识别流程先用 OpenCV 在本机定位人脸，再由 DAN 在 CUDA 上完成七分类。照片处理由本机服务完成。
+DAN 可视化和照片识别共用 `dan_8872.pth`。识别流程先用 OpenCV 在本机定位人脸，再由 DAN 在 CUDA 上完成七分类。照片处理由本机服务完成。
 
-## 训练资源
+## 模型下载
 
-[数据集准备](datasets/README.md) · [初始化权重](model/README.md) · [模型包与校验值](weights/README.md) · [训练和复测步骤](docs/experiments.md)
+| 模型 | RAF-DB 准确率 | 下载 |
+| --- | ---: | --- |
+| ResNet18 | [83.28%](results/resnet18/result.json) | [校准权重](https://github.com/Yokenhuaigu/Project1-DAN_realease/releases/download/resnet18-rafdb-20261218/resnet18-rafdb-8328.zip) |
+| DAN | [88.72%](results/dan/result.json) | [四头 DAN 权重](https://github.com/Yokenhuaigu/Project1-DAN_realease/releases/download/dan-rafdb-8872/dan_8872.pth) |
 
-网页运行使用演示权重。若要评估训练后的模型，请按权重说明解压对应的实验包，单独指定 checkpoint。
+两项成绩均使用 RAF-DB 官方测试集的 3,068 张图像。ResNet18 使用第 40 轮校准权重，DAN 使用逐轮评估中准确率最高的第 15 轮权重。测试集参与了选模。
 
-## 实验结果
-
-**ResNet18 冻结至 layer3，训练 40 轮后用训练集校准 BatchNorm，官方测试集答对 2,555 / 3,068 张，准确率 83.28%。** 下表对比同一轮模型校准前后的表现。
-
-| 方案 | 采用的权重 | 准确率 | 平衡准确率 |
-| --- | --- | ---: | ---: |
-| ResNet18 | 第 40 轮，校准前 | 82.86% | 71.74% |
-| ResNet18 | 第 40 轮，校准后 | **83.28%** | 73.91% |
-
-[完整结果与复现条件](results/README.md) · [下载 83.28% 权重](https://github.com/Yokenhuaigu/DAN_realease/releases/download/resnet18-rafdb-20261218/resnet18-rafdb-8328.zip) · [ResNet18 对照曲线](results/comparisons/comparison.png)
-
-这些实验逐轮查看了官方测试集，并据此比较训练方案。解读结果时需要考虑这一点。
-
-### 历史实验
-
-下表来自 [2026 年 11 月 16 日的逐轮训练记录](results/history/rafdb-2026-11-16/results.md)。两套模型各运行 **40 轮**。
-
-| 模型 | 最佳评估轮次 | 准确率 | 平衡准确率 |
-| --- | ---: | ---: | ---: |
-| ResNet18 | 22 | 83.51% | 72.74% |
-| DAN | 13 | 89.24% | 81.69% |
-
-两套实验的初始化权重、学习率和损失目标存在差异，历史 ResNet18 也采用了不同的评估归一化配置。两项数字描述当时的完整配置。
-
-[演示权重](weights/README.md) · [训练、评估和绘图](docs/experiments.md)
-
-## 项目结构
-
-```text
-DAN_realease/
-├── networks/                           # 模型结构定义
-│   ├── resnet18.py                     # ResNet18 主干与七分类网络
-│   └── dan.py                          # DAN 网络与多头注意力模块
-├── training/                           # 模型训练与验证脚本
-│   ├── train_resnet18.py               # ResNet18 基线训练、续训和评估
-│   └── train_dan.py                    # DAN 训练与匹配基线实验
-├── evaluation/                         # 模型评估与可视化脚本
-│   ├── raf_inference.py                # 评估与绘图脚本共用的权重加载
-│   ├── plot_training_curves.py         # 从逐轮日志绘制 Accuracy 与 Loss
-│   ├── plot_confusion_matrix.py        # 计算并绘制七类混淆矩阵
-│   └── run_grad_cam.py                 # 为单张人脸生成 Grad-CAM 热图
-├── utils/                              # 公共运行时工具
-│   ├── gpu_runtime.py                  # 各入口共用的 CUDA 自检
-│   └── demo_assets.py                  # 演示权重位置与下载校验配置
-├── web/                                # 网页可视化与照片识别应用
-│   ├── run_demo.py                     # 三个网页的统一启动入口
-│   ├── explainer/                      # ResNet18 & DAN 结构可视化页面与共享导航
-│   │   ├── app.py                      # 提供两套网络的页面、追踪数据和算子接口
-│   │   ├── explainer.py                # ResNet18 特征图与算子明细
-│   │   ├── dan_explainer.py            # DAN 主干、注意力和融合明细
-│   │   ├── recognition.py              # 两种模型的构建、预处理和推理
-│   │   ├── assets/                     # 固定示例照片
-│   │   ├── templates/                  # 页面布局与导航模板
-│   │   └── static/                     # 交互式图表、特征图和样式
-│   └── expression/                     # 照片表情识别页面
-│       ├── app.py                      # 上传与预测接口
-│       ├── classifier.py               # OpenCV 人脸检测与 DAN 分类
-│       ├── templates/                  # 识别页面模板
-│       └── static/                     # 上传交互脚本与样式
-├── tests/                              # 全部前后端自动化测试
-├── docs/                               # 环境说明、实验指南及网页实拍截图
-│   ├── ENVIRONMENT.md                  # 环境自检、排错及开发测试
-│   ├── experiments.md                  # 训练、评估与实验图运行指南
-│   └── images/                         # 网页实拍截图
-├── results/                            # 实验指标、预测明细、曲线与混淆矩阵
-├── weights/                            # 实验与演示模型说明、校验清单和解压目录
-├── model/                              # 初始化权重说明及本地存放目录
-├── datasets/                           # 数据集获取与摆放说明
-├── requirements.txt                    # Python 运行依赖与 CUDA 版本
-├── requirements-dev.txt                # 开发者运行自动化测试所需的依赖
-├── environment.yml                     # Conda 用户的可选环境定义
-├── pytest.ini                          # Pytest 配置
-├── .gitignore                          # 排除本地数据、权重、虚拟环境和运行产物
-└── LICENSE                             # 项目许可证
-```
-
-训练与绘图运行后会在本地生成 `checkpoints/` 和 `cam_result/` 等输出目录。
+[网页权重与校验](weights/README.md) · [数据集](datasets/README.md) · [初始化权重](model/README.md)

@@ -6,7 +6,8 @@ from pathlib import Path
 from threading import Lock
 
 from networks.resnet18 import ResNet18
-from training.train_resnet18 import LABELS, RGB_MEAN, RGB_STD
+from training.train_resnet18 import LABELS
+from utils.demo_assets import RGB_MEAN, RGB_STD
 import torch
 from torchvision import transforms
 
@@ -43,6 +44,9 @@ class ExpressionRecognizer:
             raise ModelUnavailable(f"未找到固定演示的 {name} 七分类权重。")
         state = torch.load(self.baseline_checkpoint, map_location="cpu", weights_only=True)
         params = state["model_state_dict"]
+        if "normalization" in state:
+            self.normalize = transforms.Normalize(**state["normalization"])
+            self.baseline_transform = transforms.Compose([self.to_tensor, self.normalize])
         if self.architecture == "dan":
             from networks.dan import DAN
 

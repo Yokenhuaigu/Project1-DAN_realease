@@ -67,6 +67,21 @@ def test_dan_page_is_independent_and_traces_the_trained_model(dan_run):
         logits.softmax(dim=1)[0].tolist(), abs=1e-7)
 
 
+def test_dan_pages_share_the_verified_model_and_preprocessing(dan_run):
+    from web.expression.classifier import ExpressionClassifier
+
+    _, _, recognizer = dan_run
+    classifier = ExpressionClassifier()
+    assert classifier.checkpoint == DAN_CHECKPOINT
+    assert DAN_CHECKPOINT.name == "dan_8872.pth"
+    assert recognizer.checkpoint_epoch == 15
+    assert tuple(recognizer.normalize.mean) == (0.485, 0.456, 0.406)
+    assert tuple(recognizer.normalize.std) == (0.229, 0.224, 0.225)
+    with Image.open(FIXED_PHOTO) as source:
+        face = source.convert("RGB").crop(FIXED_FACE_BOX)
+    assert torch.equal(classifier.transform(face), recognizer.baseline_transform(recognizer.resize(face)))
+
+
 def test_dan_explains_rectangular_convolution_and_four_head_fusion(dan_run):
     client, overview, _ = dan_run
     prefix = "cat_head2."

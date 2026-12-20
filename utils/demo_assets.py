@@ -1,4 +1,4 @@
-"""Release settings and installation for the three fixed demo checkpoints."""
+"""Install the two model files shared by the three demo pages."""
 
 from hashlib import sha256
 from os import replace
@@ -13,17 +13,17 @@ from zipfile import BadZipFile, ZipFile
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEMO_DIR = PROJECT_ROOT / "weights" / "demo"
 RESNET18_EXPLAINER = DEMO_DIR / "resnet18_explainer.pth"
-DAN_EXPLAINER = DEMO_DIR / "dan_explainer.pth"
-DAN_EXPRESSION = DEMO_DIR / "dan_expression.pth"
-DEMO_WEIGHTS = (RESNET18_EXPLAINER, DAN_EXPLAINER, DAN_EXPRESSION)
+DAN_EXPLAINER = DAN_EXPRESSION = DEMO_DIR / "dan_8872.pth"
+DEMO_WEIGHTS = (RESNET18_EXPLAINER, DAN_EXPLAINER)
+RGB_MEAN = (0.485, 0.456, 0.406)
+RGB_STD = (0.229, 0.224, 0.225)
 
-# Set this after publishing the verified archive to the repository's Release.
-DEMO_ARCHIVE_URL = "https://github.com/Yokenhuaigu/DAN_realease/releases/download/v1.0.0/demo_weights.zip"
-DEMO_ARCHIVE_SHA256 = "9fc3c94ffa689818a5bf67d07cb905ea49952e2f5febecbd0b0ece54a2055161"
+DEMO_ARCHIVE_URL = "https://github.com/Yokenhuaigu/Project1-DAN_realease/releases/download/dan-rafdb-8872/demo_weights.zip"
+DEMO_ARCHIVE_SHA256 = "03b9d3372a942aa30e55511efcbd82bc6478b80d5d0d59ef0e77929c30881a13"
 
 
 def ensure_demo_weights(paths=DEMO_WEIGHTS):
-    missing = [path for path in paths if not path.is_file()]
+    missing = [path for path in dict.fromkeys(paths) if not path.is_file()]
     if not missing:
         return
     names = "、".join(path.name for path in missing)

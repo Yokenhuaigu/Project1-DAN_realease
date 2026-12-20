@@ -9,17 +9,15 @@ import torch
 from torchvision import transforms
 
 from networks.dan import DAN
-from utils.demo_assets import DAN_EXPRESSION
+from utils.demo_assets import DAN_EXPRESSION, RGB_MEAN, RGB_STD
 
 
-# The highest recorded validation accuracy among the saved RAF-DB runs.
+# Shared with the four-head DAN visualization.
 CHECKPOINT = DAN_EXPRESSION
 EXPRESSIONS = (
     ("surprise", "惊讶"), ("fear", "恐惧"), ("disgust", "厌恶"), ("happiness", "高兴"),
     ("sadness", "悲伤"), ("anger", "愤怒"), ("neutral", "中性"),
 )
-RGB_MEAN = (0.485, 0.456, 0.406)
-RGB_STD = (0.229, 0.224, 0.225)
 MAX_FACES = 12
 
 
@@ -47,7 +45,13 @@ class ExpressionClassifier:
 
     def _load_model(self):
         try:
-            state = torch.load(self.checkpoint, map_location="cpu", weights_only=True)["model_state_dict"]
+            checkpoint = torch.load(self.checkpoint, map_location="cpu", weights_only=True)
+            normalization = checkpoint.get("normalization")
+            if normalization is not None and (
+                tuple(normalization["mean"]) != RGB_MEAN or tuple(normalization["std"]) != RGB_STD
+            ):
+                raise ValueError("DAN checkpoint preprocessing does not match the classifier")
+            state = checkpoint["model_state_dict"]
             head_ids = {name.split(".", 1)[0] for name in state if name.startswith("cat_head")}
             if head_ids != {f"cat_head{index}" for index in range(4)}:
                 raise ValueError("Expected four attention heads")

@@ -49,7 +49,15 @@ def load_expression_model(path: Path, device: torch.device, *, legacy_resnet_nor
         name = "ResNet18"
     model.load_state_dict(params, strict=True)
 
-    normalization = state.get("normalization", {"mean": RGB_MEAN, "std": RGB_STD})
+    # DAN training uses ImageNet normalization. Older DAN checkpoints did not
+    # store this metadata, so infer the correct transform from the architecture.
+    if name == "DAN" and "normalization" not in state:
+        normalization = {
+            "mean": (0.485, 0.456, 0.406),
+            "std": (0.229, 0.224, 0.225),
+        }
+    else:
+        normalization = state.get("normalization", {"mean": RGB_MEAN, "std": RGB_STD})
     if legacy_resnet_normalization:
         normalization = {"mean": RGB_STD, "std": RGB_MEAN}
     return model.to(device).eval(), name, evaluation_transform(**normalization)

@@ -1,0 +1,48 @@
+{
+  "dataset": "RAF-DB Basic Expressions",
+  "train_samples": 12271,
+  "test_samples": 3068,
+  "validation_split": "test",
+  "input_size": [
+    224,
+    224
+  ],
+  "normalization": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "epochs": 40,
+  "batch_size": 32,
+  "workers": 2,
+  "optimizer": "SGD",
+  "lr": 0.0125,
+  "momentum": 0.9,
+  "weight_decay": 0.0001,
+  "scheduler": "StepLR",
+  "step_size": 10,
+  "gamma": 0.1,
+  "torch": "2.7.1+cu118",
+  "torchvision": "0.22.1+cu118",
+  "gpu": "NVIDIA GeForce RTX 2050",
+  "model": "ResNet18",
+  "pretraining": "ImageNet-1K V1",
+  "seed": 42,
+  "frozen_through": "layer3",
+  "loss": [
+    "CrossEntropyLoss"
+  ],
+  "selection": "last",
+  "calibration": {
+    "split": "train",
+    "stage": "layer4",
+    "samples": 12271
+  }
+}

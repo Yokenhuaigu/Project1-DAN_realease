@@ -36,7 +36,7 @@ py -3.12 -m venv .venv
 | PowerShell 找不到 `py` | 安装 Python 3.12 64 位及 Python Launcher，重开 PowerShell 后运行 `py -3.12 --version`。 |
 | `nvidia-smi` 找不到或未识别显卡 | 在 Windows 设备管理器检查 NVIDIA 显卡和驱动。安装兼容的 NVIDIA 驱动后重新检查。 |
 | PyTorch 版本缺少 `+cu118`，或 `CUDA available: False` | 确认使用项目自己的 `.venv\Scripts\python.exe`。核对驱动和依赖清单，必要时在新虚拟环境按安装步骤重装。 |
-| 缺少演示权重 | 核对三个 `.pth` 文件是否直接位于 `weights/demo/`。已取得压缩包时，从项目根目录解压，然后重试。 |
+| 缺少演示权重 | 核对 `weights/demo/` 下的 `resnet18_explainer.pth` 和 `dan_8872.pth`。已取得压缩包时，从项目根目录解压，然后重试。 |
 | 端口 17862 已占用 | 运行 `.\.venv\Scripts\python.exe web/run_demo.py --port 17863`，再打开 `http://127.0.0.1:17863`。 |
 | 训练时显存不足 | 降低 `--batch_size`。Windows 环境下可以先用 `--workers 0` 排除多进程读取问题。 |
 

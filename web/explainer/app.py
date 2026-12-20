@@ -123,10 +123,7 @@ def main():
 def serve(device, port, *, with_expression):
     import torch
 
-    checkpoints = (FIXED_CHECKPOINT, DAN_CHECKPOINT)
-    if with_expression:
-        checkpoints += (DAN_EXPRESSION,)
-    ensure_demo_weights(checkpoints)
+    ensure_demo_weights((FIXED_CHECKPOINT, DAN_CHECKPOINT))
 
     # 保持实测特征图与逐像素复算的精度一致。
     torch.backends.cudnn.benchmark = False
